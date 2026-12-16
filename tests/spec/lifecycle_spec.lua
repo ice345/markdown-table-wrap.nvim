@@ -1561,6 +1561,41 @@ h.test("background Source changes refresh a visible Reader and its modified mirr
   vim.fn.delete(path)
 end)
 
+h.test("Reader mirrors a modified flag change made without a text edit", function()
+  -- Exercises the modified-flag autocmd alone: no line change reaches the
+  -- Source watcher and nothing is written. Neovim 0.13 removed BufModifiedSet.
+  local plugin = require("markdown-table-wrap")
+  plugin.setup({ auto_preview = false, preview_mode = "reader", debounce_ms = 0 })
+  local source = listed_scratch("")
+  local path = vim.fn.tempname() .. ".md"
+  vim.api.nvim_buf_set_name(source, path)
+  vim.api.nvim_buf_set_lines(source, 0, -1, false, table_lines)
+  vim.bo[source].filetype = "markdown"
+  vim.bo[source].modified = false
+  vim.api.nvim_set_current_buf(source)
+  -- OptionSet is not fired before VimEnter, and this suite runs from -c, so
+  -- fire it the way Neovim would: with the changed buffer current.
+  local function set_modified(value)
+    vim.bo[source].modified = value
+    if vim.fn.exists("##BufModifiedSet") == 0 and vim.v.vim_did_enter == 0 then
+      vim.api.nvim_buf_call(source, function()
+        vim.api.nvim_exec_autocmds("OptionSet", { pattern = "modified", modeline = false })
+      end)
+    end
+  end
+  do
+    local view = plugin.reader_preview()
+    h.assert_false("Reader starts unmodified", vim.bo[view].modified)
+    set_modified(true)
+    h.assert_true("Reader mirrors a Source marked modified", vim.bo[view].modified)
+    set_modified(false)
+    h.assert_false("Reader mirrors a Source marked unmodified", vim.bo[view].modified)
+    plugin.close_reader()
+  end
+  delete_buffer(source)
+  vim.fn.delete(path)
+end)
+
 h.test("automatic preview never takes over floating windows owned by other plugins", function()
   local plugin = require("markdown-table-wrap")
   local reader = require("markdown-table-wrap.reader")

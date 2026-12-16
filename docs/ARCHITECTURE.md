@@ -317,7 +317,8 @@ While a Source has dependent Readers, `reader.lua` observes it with
 `nvim_buf_attach()` because `TextChanged` fires only for the current buffer.
 `on_lines`/`on_reload` schedule a debounced, changedtick-guarded
 `refresh_source()`; the watcher detaches itself once its ownership record is
-released. `BufModifiedSet` and `BufWritePost` keep the Reader's modified
+released. `BufModifiedSet` (`OptionSet` for `modified` on Neovim 0.13+,
+which removed it) and `BufWritePost` keep the Reader's modified
 mirror aligned with Source. When the Source next
 enters the same window, its changedtick-guarded Source/Reader viewport mapping
 is restored before the normal debounced auto-preview policy runs again. Any

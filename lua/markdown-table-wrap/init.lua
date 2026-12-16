@@ -1389,13 +1389,30 @@ local function create_autocmds()
   })
 
   -- BufModifiedSet covers a visible Source; BufWritePost also covers a hidden
-  -- Source written by :wall or an autosave plugin.
-  vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
+  -- Source written by :wall or an autosave plugin. Neovim 0.13 removed
+  -- BufModifiedSet in favor of OptionSet with the "modified" pattern, which
+  -- passes buf 0: the changed buffer is current while it runs.
+  local function sync_modified(args)
+    require("markdown-table-wrap.reader").sync_modified(args.buf)
+  end
+  vim.api.nvim_create_autocmd("BufWritePost", {
     group = M.state.augroup,
-    callback = function(args)
-      require("markdown-table-wrap.reader").sync_modified(args.buf)
-    end,
+    callback = sync_modified,
   })
+  if vim.fn.exists("##BufModifiedSet") == 1 then
+    vim.api.nvim_create_autocmd("BufModifiedSet", {
+      group = M.state.augroup,
+      callback = sync_modified,
+    })
+  else
+    vim.api.nvim_create_autocmd("OptionSet", {
+      group = M.state.augroup,
+      pattern = "modified",
+      callback = function()
+        sync_modified({ buf = vim.api.nvim_get_current_buf() })
+      end,
+    })
+  end
 
   vim.api.nvim_create_autocmd("BufFilePost", {
     group = M.state.augroup,
