@@ -2,6 +2,14 @@
 
 All notable changes to `markdown-table-wrap.nvim` are documented here.
 
+## Unreleased
+
+### Fixed
+
+- Neovim 0.13 compatibility: `setup()` no longer fails with
+  `Invalid 'event': 'BufModifiedSet'`. Neovim 0.13 removed that event, so the
+  Reader's modified mirror now follows `OptionSet` for `modified` there.
+
 ## 1.0.1 - Reader Document Close And View Isolation
 
 Release date: 2026-11-16
