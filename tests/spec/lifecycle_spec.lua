@@ -1573,13 +1573,18 @@ h.test("Reader mirrors a modified flag change made without a text edit", functio
   vim.bo[source].filetype = "markdown"
   vim.bo[source].modified = false
   vim.api.nvim_set_current_buf(source)
-  -- OptionSet is not fired before VimEnter, and this suite runs from -c, so
-  -- fire it the way Neovim would: with the changed buffer current.
+  -- Before VimEnter neither OptionSet nor BufModifiedSet is fired automatically
+  -- (this suite runs from -c), so emit the right one manually with the buffer
+  -- current; BufModifiedSet on newer Neovim, OptionSet("modified") as fallback.
   local function set_modified(value)
     vim.bo[source].modified = value
-    if vim.fn.exists("##BufModifiedSet") == 0 and vim.v.vim_did_enter == 0 then
+    if vim.v.vim_did_enter == 0 then
       vim.api.nvim_buf_call(source, function()
-        vim.api.nvim_exec_autocmds("OptionSet", { pattern = "modified", modeline = false })
+        if vim.fn.exists("##BufModifiedSet") == 1 then
+          vim.api.nvim_exec_autocmds("BufModifiedSet", { buffer = source, modeline = false })
+        else
+          vim.api.nvim_exec_autocmds("OptionSet", { pattern = "modified", modeline = false })
+        end
       end)
     end
   end
