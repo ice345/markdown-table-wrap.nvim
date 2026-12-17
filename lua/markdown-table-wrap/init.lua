@@ -1,6 +1,6 @@
 local M = {}
 
-M.version = "1.0.1"
+M.version = "1.0.2"
 
 local config_module = require("markdown-table-wrap.config")
 M.config = config_module.defaults()

@@ -2,7 +2,9 @@
 
 All notable changes to `markdown-table-wrap.nvim` are documented here.
 
-## Unreleased
+## 1.0.2 - Neovim 0.13 Compatibility
+
+Release date: 2026-12-17
 
 ### Fixed
 

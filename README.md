@@ -47,7 +47,7 @@ renderer is disabled.
 
 ## Requirements And Scope
 
-- Neovim 0.10 or newer.
+- Neovim 0.10 or newer. Neovim 0.13 requires plugin v1.0.2 or newer.
 - No external binaries.
 - Built-in filetypes: `markdown`, `md`, `quarto`, `rmd`, and `rmarkdown`.
 - Top-level and blockquote-contained GFM-style pipe tables, with or without

@@ -207,7 +207,7 @@ owns pipe table rendering.
 
 Requirements:
 
-- Neovim 0.10+
+- Neovim 0.10+ (Neovim 0.13 requires plugin 1.0.2 or newer)
 - No external binary dependencies
 
 ==============================================================================
