@@ -29,6 +29,7 @@ local specs = {
   "tests.spec.mode_spec",
   "tests.spec.system_spec",
   "tests.spec.lifecycle_spec",
+  "tests.spec.state_cleanup_spec",
   "tests.spec.v04_spec",
   "tests.spec.cell_ops_spec",
   "tests.spec.export_spec",

@@ -3,6 +3,10 @@ name: CI
 on:
   push:
   pull_request:
+  # Neovim can break the plugin without a commit here (0.13 removed an event).
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -13,7 +17,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        neovim: [v0.10.4, stable]
+        # Nightly is an early warning: it never gates a push or pull request,
+        # but a scheduled failure stays red so that it is noticed.
+        neovim: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["v0.10.4", "stable", "nightly"]' || '["v0.10.4", "stable"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
